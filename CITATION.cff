@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the associated publication."
+title: "Federated VAE-BGM"
+type: software
+authors:
+  - family-names: "Apellániz"
+    given-names: "Patricia A."
+  - family-names: "Parras"
+    given-names: "Juan"
+repository-code: https://github.com/Patricia-A-Apellaniz/fed_vae
+license: MIT
+preferred-citation:
+  type: article
+  title: "Improving Synthetic Data Generation Through Federated Learning in Scarce and Heterogeneous Data Scenarios"
+  authors:
+    - family-names: "Apellániz"
+      given-names: "Patricia A."
+    - family-names: "Parras"
+      given-names: "Juan"
+    - family-names: "Zazo"
+      given-names: "Santiago"
+  journal: "Big Data and Cognitive Computing"
+  year: 2025
+  doi: 10.3390/bdcc9020018
+  volume: "9"
+  issue: "2"
