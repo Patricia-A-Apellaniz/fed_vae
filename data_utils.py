@@ -46,7 +46,8 @@ def load_data(dataset_name, data_per_node=(100, 1000, 10000), iid=True, n_sample
     if not iid:
         # Use BMI in the non-IID scenario of datasets 3 and 7
         assert dataset_name in ['3', '7'], "BMI is only available for datasets 3 and 7"
-        assert n_nodes <= 3, "Non-IID scenario is only supported for up to 3 nodes"
+        if not 1 <= n_nodes <= 3:
+            raise ValueError("Non-IID scenario supports one to three nodes")
 
         # Obtain data['BMI'] median
         median = data['BMI'].median()
@@ -58,9 +59,12 @@ def load_data(dataset_name, data_per_node=(100, 1000, 10000), iid=True, n_sample
         prop_3 = np.array([0.5, 0.5])  # Many in the first group (third node)
 
         # Now, assign the patients to the nodes
-        i1, i2, i3 = 0, 0, 0
-        for i, pr in enumerate([prop_1, prop_2, prop_3]):
-            n1, n2 = int(pr[0] * data_per_node[i]), int(pr[1] * data_per_node[i])
+        i1, i2 = 0, 0
+        for i, pr in enumerate([prop_1, prop_2, prop_3][:n_nodes]):
+            n1 = int(pr[0] * data_per_node[i])
+            n2 = data_per_node[i] - n1
+            if i1 + n1 > len(df_list[0]) or i2 + n2 > len(df_list[1]):
+                raise ValueError("Insufficient samples for requested non-IID training partition")
             df_train.append(pd.concat([df_list[0].iloc[i1:i1 + n1], df_list[1].iloc[i2:i2 + n2]], axis=0))
             if df_train[-1].shape[0] > data_per_node[i]:
                 df_train[-1] = df_train[-1].sample(n=data_per_node[i], random_state=42).reset_index(drop=True)
@@ -68,12 +72,16 @@ def load_data(dataset_name, data_per_node=(100, 1000, 10000), iid=True, n_sample
                 df_train[-1] = df_train[-1].sample(frac=1, random_state=42).reset_index(drop=True)
             i1, i2 = i1 + n1, i2 + n2
 
-            n1_val, n2_val = int(pr[0] * n_samples_val), int(pr[1] * n_samples_val)
+            n1_val = int(pr[0] * n_samples_val)
+            n2_val = n_samples_val - n1_val
+            if i1 + n1_val > len(df_list[0]) or i2 + n2_val > len(df_list[1]):
+                raise ValueError("Insufficient samples for requested non-IID validation partition")
             df_val.append(pd.concat([df_list[0].iloc[i1:i1 + n1_val], df_list[1].iloc[i2:i2 + n2_val]], axis=0))
             if df_val[-1].shape[0] > n_samples_val:
                 df_val[-1] = df_val[-1].sample(n=n_samples_val, random_state=42).reset_index(drop=True)
             else:
                 df_val[-1] = df_val[-1].sample(frac=1, random_state=42).reset_index(drop=True)
+            i1, i2 = i1 + n1_val, i2 + n2_val
 
         for j, dft in enumerate(df_train):
             print(
