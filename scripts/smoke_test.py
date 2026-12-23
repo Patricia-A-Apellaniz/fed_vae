@@ -24,7 +24,6 @@ import torch
 np.random.seed(42)
 torch.manual_seed(42)
 torch.set_num_threads(1)
-
 import main
 from gen_model.base_model.vae_model import VariationalAutoencoder
 params = dict(input_dim=2, feat_distributions=[('gaussian', 2)] * 2,
@@ -42,6 +41,19 @@ assert torch.isfinite(loss)
 loss.backward()
 assert any(p.grad is not None for p in model.parameters())
 print('Synthetic model forward, loss and backward: PASS')
+
+# Exercise the real model save/load methods with a synthetic checkpoint.
+import tempfile
+with tempfile.TemporaryDirectory() as checkpoint_dir:
+    checkpoint = Path(checkpoint_dir) / 'weights.pt'
+    model.save(checkpoint)
+    restored = type(model)(params)
+    restored.load(checkpoint)
+    for key, tensor in model.state_dict().items():
+        torch.testing.assert_close(restored.state_dict()[key], tensor, rtol=0, atol=0)
+print('Restricted weights-only checkpoint round-trip: PASS')
+
+
 import tempfile
 import pandas as pd
 from data_utils import load_data

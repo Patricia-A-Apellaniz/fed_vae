@@ -114,12 +114,12 @@ class Divergence(ABC):
             # Check if file exists
             if os.path.isfile(pre_path):
                 print('Loading pretrained model for the discriminator from cfg')
-                self._model.load_state_dict(torch.load(pre_path))
+                self._model.load_state_dict(torch.load(pre_path, weights_only=True))
         elif cfg is not None:
             if cfg.use_pretrained:
                 print('Using pretrained model for the discriminator')
                 pre_path = get_pretrained(cfg, results_path, results_folder)
-                self._model.load_state_dict(torch.load(pre_path))
+                self._model.load_state_dict(torch.load(pre_path, weights_only=True))
 
 
     def to_dataloader(self, p_samples, q_samples=None, shuffle=True):
